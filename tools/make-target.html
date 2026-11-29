@@ -3,7 +3,7 @@
 <style>body{font:14px/1.4 Consolas,monospace;background:#ecdfc6;color:#3b2a1c;padding:16px}img{max-height:30vh;border:1px solid #8c7457;margin-right:8px}pre{white-space:pre-wrap}</style></head>
 <body>
 <h3>Explore hub · combined target compiler</h3>
-<p>Compiles the LIVE <code>target.png</code> of every picture into one <code>targets.mind</code> (picture order = <code>index</code> in <code>js/festivals.js</code>). Needs <code>tools/serve.ps1</code> running. Open with <code>?build=1</code> to run at once.</p>
+<p>Compiles the LIVE <code>target.png</code> of every picture into one <code>targets.mind</code> (picture order = <code>index</code> in <code>js/explorables.js</code>). Before a new project is published, serve the folder above with <code>tools/serve.ps1 -Root D:ARWearables</code> and open <code>?build=1&amp;local=1&amp;save=Scan_To_Explore/targets.mind</code>. Needs <code>tools/serve.ps1</code> running. Open with <code>?build=1</code> to run at once.</p>
 <button id="go">Build targets.mind</button>
 <div id="out"></div><pre id="log"></pre>
 <script type="module">
@@ -13,7 +13,8 @@ async function build(){
   const list = [...EXPLORABLES].sort((a, b) => a.index - b.index);
   const imgs = [];
   for (const f of list){
-    const blob = await (await fetch(f.picture + '?' + Date.now(), { cache: 'no-store' })).blob();
+    const useLocal = new URLSearchParams(location.search).has('local') && f.local;
+    const blob = await (await fetch((useLocal ? '/' + f.local : f.picture) + '?' + Date.now(), { cache: 'no-store' })).blob();
     const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode();
     imgs.push(img); document.getElementById('out').appendChild(img);
     log(`${f.name}: ${img.naturalWidth}×${img.naturalHeight}`);
@@ -24,7 +25,7 @@ async function build(){
   const data = await compiler.compileImageTargets(imgs, (p) => { if (p - last >= 10){ last = p; log(`compiling ${p.toFixed(0)}%`); } });
   log(`compiled ${data.length} targets`);
   const buf = await compiler.exportData();
-  const res = await fetch('/__save?name=targets.mind', { method: 'POST', body: new Blob([buf]) });
+  const res = await fetch('/__save?name=' + (new URLSearchParams(location.search).get('save') || 'targets.mind'), { method: 'POST', body: new Blob([buf]) });
   log(`targets.mind (${(buf.byteLength / 1024).toFixed(0)} KB): ${res.ok ? 'saved' : 'save failed'}`);
   log('DONE');
 }

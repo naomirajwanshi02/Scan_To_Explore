@@ -19,6 +19,9 @@ export const EXPLORABLES = [
     url: BASE + 'Ramen_Anatomy/', picture: BASE + 'Ramen_Anatomy/target.png' },
   { index: 3, id: 'sushi', name: 'Sushi', line: 'Look inside', demo: true,
     url: BASE + 'sushi-ar-explore/', picture: BASE + 'sushi-ar-explore/sushi_main.jpeg' },
+  { index: 4, id: 'samurai', name: 'Samurai', line: 'A warrior on horseback', demo: true,
+    url: BASE + 'Samurai_Explorer/', picture: BASE + 'Samurai_Explorer/target.png',
+    local: 'Samurai_Explorer/target.png' },  // local = where the picture lives next to this repo, for rebuilding before it is published
 ];
 
 export const openUrl = (e) => e.url + (e.demo ? '?demo=1&from=hub' : '?from=hub');
